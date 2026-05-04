@@ -10,12 +10,19 @@ const firebaseConfig = {
 };
 
 // 파이어베이스 초기화 (브라우저 호환 모드)
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+try {
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    // file:// 통신 지연 문제를 해결하는 필수 설정
+    firebase.firestore().settings({ experimentalForceLongPolling: true, merge: true });
+} catch (e) {
+    console.error("파이어베이스 초기화 에러:", e);
 }
+
 const db = firebase.firestore();
 
-console.log("로봇소프트웨어과 호환 모드 시스템 활성화");
+console.log("로봇소프트웨어과 호환 모드 시스템 활성화 완료");
 
 // 전역 변수
 window.currentEditingId = null;
@@ -28,7 +35,7 @@ window.triggerAdminCounter = function() {
     clearTimeout(clickTimer);
     clickTimer = setTimeout(() => { clickCount = 0; }, 2000);
     if (clickCount >= 5) {
-        const pw = prompt("관리자 암호를 입력하세요:");
+        const pw = prompt("관리자 인증이 필요합니다. 암호를 입력하세요:");
         if (pw === "0619") {
             sessionStorage.setItem('isAdmin', 'true');
             alert("관리자 모드 활성화!");
@@ -59,12 +66,34 @@ window.switchClub = function(id) {
     }
 };
 
+// 폼 초기화 함수
+window.clearForm = function() {
+    document.getElementById('title-input').value = "";
+    document.getElementById('author-input').value = "";
+    document.getElementById('post-password').value = "";
+    document.getElementById('body-input').value = "";
+};
+
 // --- 3. 게시물 목록 불러오기 (실시간) ---
 function listenPosts() {
     const container = document.getElementById('posts-container');
     if (!container) return;
 
+    let hasLoaded = false;
+
+    // 무한 로딩 방지용 타임아웃
+    setTimeout(() => {
+        if (!hasLoaded) {
+            container.innerHTML = `<div style="text-align:center; padding:3rem; color:red;">
+                <h3><i class="fas fa-exclamation-triangle"></i> 연결 지연</h3>
+                <p>파이어베이스 서버와의 연결이 지연되고 있습니다.</p>
+            </div>`;
+        }
+    }, 4000);
+
     db.collection("posts").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+        hasLoaded = true;
+        
         if (snapshot.empty) {
             container.innerHTML = `<div style="text-align:center; padding:5rem; color:#94a3b8;">게시글이 아직 없습니다. 첫 글을 등록해 보세요!</div>`;
             return;
@@ -87,55 +116,62 @@ function listenPosts() {
             `;
         }).join('');
     }, (error) => {
+        hasLoaded = true;
         console.error("데이터 로딩 실패:", error);
-        container.innerHTML = `<div style="text-align:center; padding:5rem; color:red;">데이터베이스 연결 오류! 파이어베이스 보안 규칙(Test 모드)을 확인하세요.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding:5rem; color:red;">데이터베이스 오류 발생! 파이어베이스 콘솔에서 권한을 확인해주세요.</div>`;
     });
 }
 
-// 폼 초기화 함수
-window.clearForm = function() {
-    document.getElementById('title-input').value = "";
-    document.getElementById('author-input').value = "";
-    document.getElementById('post-password').value = "";
-    document.getElementById('body-input').value = "";
-};
-
-// --- 4. 게시글 저장 & 수정 ---
-window.savePost = function() {
+// --- 4. 게시글 등록 & 수정 ---
+window.savePost = async function() {
     const title = document.getElementById('title-input').value;
     const author = document.getElementById('author-input').value;
     const pwd = document.getElementById('post-password').value;
     const body = document.getElementById('body-input').value;
 
-    if (!title || !author || !body) { alert("제목, 작성자, 내용을 모두 입력해주세요."); return; }
+    if (!title || !author || !body) { 
+        alert("제목, 작성자, 내용을 모두 채워주세요."); 
+        return; 
+    }
 
-    if (window.currentEditingId) {
-        // 기존 글 수정
-        db.collection("posts").doc(window.currentEditingId).update({
-            title: title, author: author, body: body
-        }).then(() => {
-            alert("게시글이 성공적으로 수정되었습니다."); 
+    try {
+        if (window.currentEditingId) {
+            await db.collection("posts").doc(window.currentEditingId).update({
+                title: title, author: author, body: body
+            });
+            alert("수정 완료되었습니다.");
             window.clearForm();
             window.showListView();
-            window.scrollTo(0, 0); // 맨 위로 올림
-        }).catch(e => alert("수정 실패: 파이어베이스 권한문제일 수 있습니다.\n" + e.message));
-    } else {
-        // 새 글 등록 - 비밀번호 4자리 강제 검증
-        if (!pwd || pwd.length !== 4) { 
-            alert("비밀번호는 반드시 숫자 4자리로 입력해야 합니다."); 
-            return; 
-        }
+            window.scrollTo(0, 0);
+        } else {
+            // 새글 등록 검증
+            if (!pwd || pwd.length !== 4) {
+                alert("비밀번호는 반드시 숫자 4자리로 입력해야 합니다.");
+                return;
+            }
 
-        db.collection("posts").add({
-            title: title, author: author, pwd: pwd, body: body,
-            date: new Date().toLocaleDateString(),
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).then(() => {
-            alert("게시글이 성공적으로 등록되었습니다!");
+            // 등록 시도 (타임아웃 적용하여 무한 대기 방지)
+            const addPromise = db.collection("posts").add({
+                title: title, author: author, pwd: pwd, body: body,
+                date: new Date().toLocaleDateString(),
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            // 5초 내에 동작 안하면 에러처리
+            const timeoutPromise = new Promise((resolve, reject) => {
+                setTimeout(() => reject(new Error("네트워크 지연 발생")), 5000);
+            });
+
+            await Promise.race([addPromise, timeoutPromise]);
+
+            alert("게시글이 무사히 등록되었습니다!");
             window.clearForm();
-            window.showListView(); // 목록 화면으로 즉시 전환 (onSnapshot으로 실시간 렌더링됨)
-            window.scrollTo(0, 0); // 화면 맨 위로 새로고침 효과
-        }).catch(e => alert("저장 실패: 파이어베이스 보안규칙을 테스트모드로 설정해주세요.\n" + e.message));
+            window.showListView();
+            window.scrollTo(0, 0);
+        }
+    } catch (e) {
+        console.error("업로드 에러:", e);
+        alert("처리에 실패했습니다. 파이어베이스 권한문제이거나 연결 문제일 수 있습니다.\n에러내용: " + e.message);
     }
 };
 
@@ -165,12 +201,12 @@ window.viewPostDetail = function(id) {
 
 // --- 6. 권한 확인 (삭제/수정) ---
 function handleAuth(id, correctPwd, action, postData) {
-    const input = prompt("설정하신 4자리 비밀번호를 입력하세요 (전체관리자: 0619):");
+    const input = prompt("비밀번호를 입력하세요:");
     if (input === correctPwd || input === "0619" || sessionStorage.getItem('isAdmin') === 'true') {
         if (action === 'delete') {
-            if (confirm("정말 이 게시글을 영구적으로 삭제하시겠습니까?")) {
+            if (confirm("이 게시글을 영구적으로 삭제하시겠습니까?")) {
                 db.collection("posts").doc(id).delete().then(() => {
-                    alert("게시글이 완벽하게 삭제되었습니다."); 
+                    alert("게시글이 삭제되었습니다."); 
                     window.showListView();
                 }).catch(e => alert("삭제 실패:" + e.message));
             }
@@ -184,7 +220,7 @@ function handleAuth(id, correctPwd, action, postData) {
             document.getElementById('post-password').parentElement.style.display = 'none';
         }
     } else { 
-        alert("비밀번호가 일치하지 않습니다. (글 작성 당시의 4자리 숫자여야 합니다)"); 
+        alert("비밀번호가 일치하지 않습니다."); 
     }
 }
 
@@ -216,7 +252,8 @@ window.showWriteForm = function() {
     // 수정모드가 아닌 새글쓰기일경우 폼 초기화
     if (!window.currentEditingId) {
         window.clearForm();
-        document.getElementById('post-password').parentElement.style.display = 'block';
+        const pwdWrap = document.getElementById('post-password').parentElement;
+        if(pwdWrap) pwdWrap.style.display = 'block';
     }
 };
 
@@ -226,7 +263,9 @@ window.showListView = function() {
         document.getElementById('post-detail-view').style.display = 'none';
         document.getElementById('post-write-view').style.display = 'none';
         window.currentEditingId = null;
-        document.getElementById('post-password').parentElement.style.display = 'block';
+        
+        const pwdWrap = document.getElementById('post-password').parentElement;
+        if(pwdWrap) pwdWrap.style.display = 'block';
     }
 };
 
