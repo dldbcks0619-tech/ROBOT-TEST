@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로봇소프트웨어과 - Robot Software</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- 파이어베이스 호환 모드 라이브러리 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <header>
+        <div class="logo-area" onclick="triggerAdminCounter()" title="관리자 트리거">
+            <img src="1234.png" alt="동양미래대학교 마크">
+            <h1>로봇소프트웨어과</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="intro.html">학과소개</a></li>
+                <li><a href="curriculum.html">교육과정</a></li>
+                <li><a href="professors.html">교수소개</a></li>
+                <li><a href="album.html">학과앨범</a></li>
+                <li><a href="board.html">자유게시판</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- 중단 섹션 -->
+        <div class="mid-section">
+            <div class="hero-box">
+                <img src="hero_robot_lab_1777857345473.png" alt="로봇 기술 센터">
+                <div class="hero-content">
+                    <h2>로봇소프트웨어과</h2>
+                    <p>로봇소프트웨어 분야를 이끌 인재양성의 중심</p>
+                    <h3 style="font-size: 3.5rem; margin-top: 1rem; font-weight: 900; letter-spacing: -1px;">Robot Software</h3>
+                </div>
+                <div class="hero-contact">
+                    <span><i class="fas fa-map-marker-alt"></i> 4호관 206호</span>
+                    <span><i class="fas fa-phone"></i> 02-2610-1832</span>
+                    <span><i class="fas fa-envelope"></i> yjyang@dongyang.ac.kr</span>
+                </div>
+            </div>
+
+            <div class="notice-box">
+                <h3>학과공지 <i class="fas fa-plus" style="cursor:pointer;"></i></h3>
+                <div class="notice-item">
+                    <span class="notice-title">[반도체협회] 부트캠프 전문대학 대상 ASM 코리아 3차 채용 공고</span>
+                    <span class="notice-date">2026.04.28</span>
+                </div>
+                <div class="notice-item">
+                    <span class="notice-title">2026학년도 1학기 「일반 질병」 출석 인정 안내</span>
+                    <span class="notice-date">2026.04.23</span>
+                </div>
+                <div class="notice-item">
+                    <span class="notice-title">스마트팩토리실무(C4강좌) 휴보강 공지</span>
+                    <span class="notice-date">2026.04.17</span>
+                </div>
+            </div>
+
+            <div class="service-box">
+                <h3 style="font-size: 1rem; margin-bottom: 1.5rem; color: #374151;">주요 서비스</h3>
+                <div class="service-grid">
+                    <div class="service-item" onclick="window.open('https://e.dongyang.ac.kr')">
+                        <div class="service-icon"><i class="fas fa-desktop"></i></div>
+                        <span>e 서비스</span>
+                    </div>
+                    <div class="service-item" onclick="window.open('https://lib.dongyang.ac.kr')">
+                        <div class="service-icon"><i class="fas fa-book-open"></i></div>
+                        <span>도서관</span>
+                    </div>
+                    <div class="service-item" onclick="alert('수강신청 기간이 아닙니다.')">
+                        <div class="service-icon"><i class="fas fa-tasks"></i></div>
+                        <span>수강신청</span>
+                    </div>
+                    <div class="service-item" onclick="alert('증명서 발급 시스템으로 연결합니다.')">
+                        <div class="service-icon"><i class="fas fa-address-card"></i></div>
+                        <span>증명서 발급</span>
+                    </div>
+                    <div class="service-item" onclick="window.open('https://portal.office.com')">
+                        <div class="service-icon"><i class="fab fa-windows"></i></div>
+                        <span>MS오피스</span>
+                    </div>
+                    <div class="service-item" onclick="alert('학생종합관리 DOIT 시스템으로 이동합니다.')">
+                        <div class="service-icon"><i class="fas fa-user-shield"></i></div>
+                        <span>학생 DOIT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="section-card" style="box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-radius: 16px;">
+                <h4 style="margin-bottom: 1.5rem; color: var(--main-blue); font-size: 1.2rem;">전공 동아리 활동</h4>
+                <div class="club-tabs" style="display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+                    <button class="tab-btn active" onclick="switchClub('MAS')">MAS</button>
+                    <button class="tab-btn" onclick="switchClub('MCA')">MCA</button>
+                    <button class="tab-btn" onclick="switchClub('MoAS')">MoAS</button>
+                    <button class="tab-btn" onclick="switchClub('SMART')">SMART</button>
+                    <button class="tab-btn" onclick="switchClub('UR')">UR</button>
+                </div>
+                <div class="club-display" id="club-display" style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+                    <img id="club-img" src="robot_club_project_1777857755302.png" style="width:100%; height:220px; object-fit:cover; border-radius:12px;">
+                    <div class="club-info">
+                        <h4 id="club-name" style="font-size:1.5rem; margin-bottom:1rem;">MAS</h4>
+                        <p id="club-desc" style="color:gray; font-size:0.95rem; line-height:1.7;">로봇 제작 및 각종 대회 출전을 목표로 협업하며 실무 지식을 키워나가는 전공동아리입니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card" style="background: #f1f5f9; border: none; border-radius: 16px;">
+                <h4 style="margin-bottom: 1.2rem;">학과앨범</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                    <img src="mca.png" style="width: 100%; height: 110px; object-fit: cover; border-radius: 8px;">
+                    <img src="hero_robot_lab_1777857345473.png" style="width: 100%; height: 110px; object-fit: cover; border-radius: 8px;">
+                    <img src="robot_club_project_1777857755302.png" style="width: 100%; height: 110px; object-fit: cover; border-radius: 8px;">
+                    <div style="background:#cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700;">+ 더보기</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

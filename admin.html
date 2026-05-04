@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>관리자 - 로봇소프트웨어과</title>
+</head>
+<body>
+    <header>
+        <div class="logo-container" onclick="triggerAdminCounter()">
+            <img src="1234.png" style="height: 40px; margin-right: 1rem;">
+            <h1>관리자 모드</h1>
+        </div>
+        <nav><ul><li><a href="index.html">홈</a></li><li><a href="board.html">자유게시판</a></li></ul></nav>
+    </header>
+    <main style="display: block;">
+        <div class="section-card">
+            <h2>전체 게시글 관리</h2>
+            <table class="post-table">
+                <thead><tr><th>제목</th><th>작성자</th><th>날짜</th></tr></thead>
+                <tbody id="posts-body"></tbody>
+            </table>
+        </div>
+    </main>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

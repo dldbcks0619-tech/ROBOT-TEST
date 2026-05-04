@@ -1,0 +1,72 @@
+:root {
+    --main-blue: #2b36f8;
+    --notice-blue: #00bfff;
+    --service-beige: #f4eee1;
+    --contact-cyan: #00e7ff;
+    --text-dark: #1e293b;
+    --text-slate: #64748b;
+    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
+body { background: #f8fafc; color: var(--text-dark); line-height: 1.6; }
+
+/* Header & Logo */
+header {
+    background: var(--main-blue);
+    color: white;
+    padding: 0 5%;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.logo-area { display: flex; align-items: center; cursor: pointer; transition: 0.3s; }
+.logo-area img { height: 45px; border-radius: 4px; border: 2px solid rgba(255,255,255,0.2); }
+.logo-area h1 { font-size: 1.25rem; font-weight: 800; margin-left: 10px; letter-spacing: -0.5px; }
+
+header nav ul { display: flex; list-style: none; gap: 1.8rem; }
+header nav a { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+header nav a:hover { color: white; border-bottom: 2px solid white; padding-bottom: 5px; }
+
+/* Dashboard Layout */
+.container { width: 95%; max-width: 1400px; margin: 2rem auto; display: flex; flex-direction: column; gap: 2rem; }
+
+.mid-section { display: grid; grid-template-columns: 2.2fr 1fr 0.8fr; gap: 1.5rem; }
+
+/* Hero */
+.hero-box { position: relative; border-radius: 16px; overflow: hidden; background: #000; color: white; min-height: 450px; box-shadow: var(--card-shadow); }
+.hero-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.65; }
+.hero-content { position: absolute; top: 15%; left: 6%; z-index: 2; }
+.hero-content h2 { font-size: 2.8rem; margin-bottom: 0.7rem; font-weight: 900; line-height: 1.2; }
+.hero-content p { font-size: 1.15rem; color: var(--contact-cyan); font-weight: 500; }
+
+.hero-contact { position: absolute; bottom: 0; left: 0; right: 0; background: var(--contact-cyan); color: #1e293b; padding: 1.2rem; display: flex; justify-content: space-around; font-size: 0.9rem; font-weight: 700; z-index: 2; }
+
+/* Box Common */
+.section-card { background: white; border-radius: 16px; padding: 1.8rem; box-shadow: var(--card-shadow); border: 1px solid rgba(0,0,0,0.05); }
+
+/* Notice Box (Sky Blue) */
+.notice-box { background: linear-gradient(135deg, #00bfff, #0099ff); color: white; padding: 1.8rem; border-radius: 16px; position: relative; box-shadow: var(--card-shadow); }
+.notice-box h3 { font-size: 1.2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 0.8rem; }
+
+/* Service Box (Beige) */
+.service-box { background: var(--service-beige); padding: 1.8rem; border-radius: 16px; border: 1px solid #e5e0d4; }
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.service-item { cursor: pointer; transition: transform 0.2s; }
+.service-icon { background: white; width: 55px; height: 55px; margin: 0 auto 0.7rem; display: flex; align-items: center; justify-content: center; border-radius: 14px; color: var(--main-blue); font-size: 1.6rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+.service-item span { font-size: 0.8rem; font-weight: 800; color: #4b5563; }
+
+/* Board & Album */
+.bottom-section { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 1.5rem; }
+
+/* Buttons */
+.btn-primary { background: var(--main-blue); color: white; border: none; padding: 0.8rem 1.8rem; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(43, 54, 248, 0.3); }
+
+/* Card Boards */
+.post-card { background: white; border-radius: 12px; padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; border-left: 4px solid #e2e8f0; margin-bottom: 0.8rem; cursor: pointer; }
+.post-card:hover { border-left-color: var(--main-blue); background: #f8fafc; transform: translateX(5px); }
